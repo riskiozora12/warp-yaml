@@ -2926,7 +2926,7 @@ const VPNGATE_API_URL = "https://www.vpngate.net/api/iphone/";
  * 既是一次上游成功写入 KV 库存的节点数上限（库存就是某次上游结果的原样快照，不会累积），
  * 也是响应侧合并前的每边上限——响应 = 库存（≤24）+ 最新版（≤24）去重后最多 48 个。
  */
-const VPNGATE_MAX_NODES = 60;
+const VPNGATE_MAX_NODES = 120;
 /** 拉取 VPN Gate API 的超时（毫秒）；超时后保留流式读取中已完整收到的 CSV 行。 */
 const VPNGATE_TIMEOUT_MS = 6000;
 /** 落地节点块 dialer-proxy 固定指向的分组（WARP 载体，组名带 emoji）。 */
@@ -2950,7 +2950,7 @@ const VPNGATE_LEGACY_NAME_RE = /^[A-Z0-9]+(?:住宅|机房)-[1-9]\d*$/;
  */
 const VPNGATE_COUNTRY_CODE_ALIASES = Object.freeze({ UK: "GB" });
 /** CSV 最多解析的行数（解析满即停）。 */
-const VPNGATE_PARSE_CAP = 2000;
+const VPNGATE_PARSE_CAP = 3000;
 /** 请求 VPN Gate API 时携带的 User-Agent。 */
 const VPNGATE_USER_AGENT = "Warp.yaml";
 /** .ovpn 缺省值：remote 未写端口、dev、ping、ping-restart 倍数、握手超时。 */
@@ -3291,13 +3291,13 @@ function selectVpnGateNodes(nodes, max) {
         const cc = normalizeVpnGateCountryCode(node.countryShort);
         perCountry.set(cc, (perCountry.get(cc) || 0) + 1);
     }
-    // Isi berikutnya dibatasi maks 10 node per negara supaya satu negara
+    // Isi berikutnya dibatasi maks 20 node per negara supaya satu negara
     // (biasanya Jepang) tidak membanjiri daftar dan negara lain kebagian tempat.
     for (const node of nodes) {
         if (picked.length >= limit) break;
         if (pickedNodes.has(node)) continue;
         const cc = normalizeVpnGateCountryCode(node.countryShort);
-        if ((perCountry.get(cc) || 0) >= 10) continue;
+        if ((perCountry.get(cc) || 0) >= 20) continue;
         perCountry.set(cc, (perCountry.get(cc) || 0) + 1);
         picked.push(node);
         pickedNodes.add(node);
