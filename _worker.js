@@ -2950,7 +2950,7 @@ const VPNGATE_LEGACY_NAME_RE = /^[A-Z0-9]+(?:住宅|机房)-[1-9]\d*$/;
  */
 const VPNGATE_COUNTRY_CODE_ALIASES = Object.freeze({ UK: "GB" });
 /** CSV 最多解析的行数（解析满即停）。 */
-const VPNGATE_PARSE_CAP = 600;
+const VPNGATE_PARSE_CAP = 2000;
 /** 请求 VPN Gate API 时携带的 User-Agent。 */
 const VPNGATE_USER_AGENT = "Warp.yaml";
 /** .ovpn 缺省值：remote 未写端口、dev、ping、ping-restart 倍数、握手超时。 */
@@ -3286,9 +3286,19 @@ function selectVpnGateNodes(nodes, max) {
         picked.push(node);
         pickedNodes.add(node);
     }
+    const perCountry = new Map();
+    for (const node of picked) {
+        const cc = normalizeVpnGateCountryCode(node.countryShort);
+        perCountry.set(cc, (perCountry.get(cc) || 0) + 1);
+    }
+    // Isi berikutnya dibatasi maks 10 node per negara supaya satu negara
+    // (biasanya Jepang) tidak membanjiri daftar dan negara lain kebagian tempat.
     for (const node of nodes) {
         if (picked.length >= limit) break;
         if (pickedNodes.has(node)) continue;
+        const cc = normalizeVpnGateCountryCode(node.countryShort);
+        if ((perCountry.get(cc) || 0) >= 10) continue;
+        perCountry.set(cc, (perCountry.get(cc) || 0) + 1);
         picked.push(node);
         pickedNodes.add(node);
     }
